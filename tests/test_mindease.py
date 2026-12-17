@@ -62,3 +62,35 @@ def test_dataset_matches(bot, text, theme):
 
 def test_empty_message(bot):
     assert bot.respond("   ").source == "smalltalk"
+
+
+@pytest.fixture(scope="module")
+def minilm():
+    pytest.importorskip("sentence_transformers")
+    from mindease.knowledge import MiniLMMatcher
+
+    s = get_settings()
+    try:
+        return MiniLMMatcher(load_intents(s.dataset_path), s.minilm_threshold, s.minilm_model, s.cache_dir)
+    except Exception as exc:  # no internet / model not cached
+        pytest.skip(f"MiniLM model unavailable: {exc.__class__.__name__}")
+
+
+@pytest.mark.parametrize(
+    "text,tag_part",
+    [
+        ("my boyfriend broke up with me", "breakup"),
+        ("my grandmother passed away last month", "losing"),
+        ("work is overwhelming me", "stress"),
+        ("I got some good news today!", "celebration"),
+    ],
+)
+def test_minilm_understands_paraphrases(minilm, text, tag_part):
+    match = minilm.best(text)
+    assert tag_part in match.intent.tag
+    assert match.score >= minilm.threshold
+
+
+@pytest.mark.parametrize("text", ["what is the capital of france", "write python code to sort a list"])
+def test_minilm_rejects_off_topic(minilm, text):
+    assert minilm.best(text).score < minilm.threshold

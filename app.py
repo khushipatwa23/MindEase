@@ -35,8 +35,8 @@ def _apply_cli_args() -> None:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
         force=True,
     )
-    for noisy in ("httpx", "urllib3", "sentence_transformers", "filelock"):
-        logging.getLogger(noisy).setLevel(logging.WARNING)
+    for noisy in ("httpx", "httpx2", "urllib3", "sentence_transformers", "huggingface_hub", "filelock", "transformers"):
+        logging.getLogger(noisy).setLevel(logging.ERROR)
 
 
 @st.cache_resource(show_spinner="Waking MindEase up… (the first run downloads a small model)")
@@ -84,6 +84,7 @@ def main() -> None:
         for s in SUGGESTIONS:
             if st.button(s, use_container_width=True, key=f"sugg-{s}"):
                 handle(s.split(" ", 1)[1])
+                st.rerun()  # redraw the sidebar with the new theme
         st.divider()
         if st.button("🧹 New conversation", use_container_width=True):
             ss.messages, ss.theme = [], None

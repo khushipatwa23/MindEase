@@ -29,7 +29,7 @@ class Settings:
     # Retrieval: "auto" tries MiniLM and falls back to TF-IDF; or force "minilm" / "tfidf"
     embedder: str = field(default_factory=lambda: _env("MINDEASE_EMBEDDER", "auto").lower())
     minilm_model: str = field(default_factory=lambda: _env("MINDEASE_MINILM", "sentence-transformers/all-MiniLM-L6-v2"))
-    minilm_threshold: float = field(default_factory=lambda: float(_env("MINDEASE_MINILM_THRESHOLD", "0.65")))
+    minilm_threshold: float = field(default_factory=lambda: float(_env("MINDEASE_MINILM_THRESHOLD", "0.50")))
     tfidf_threshold: float = field(default_factory=lambda: float(_env("MINDEASE_TFIDF_THRESHOLD", "0.30")))
 
     # Generative fallback: "off" (default) or "falcon" (needs an NVIDIA GPU)

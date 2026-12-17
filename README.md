@@ -131,7 +131,7 @@ Every setting can also be set with an environment variable:
 | Variable | Default | Description |
 |---|---|---|
 | `MINDEASE_EMBEDDER` | `auto` | `auto`, `minilm` or `tfidf` |
-| `MINDEASE_MINILM_THRESHOLD` | `0.65` | minimum similarity for a dataset reply (MiniLM) |
+| `MINDEASE_MINILM_THRESHOLD` | `0.50` | minimum similarity for a dataset reply (MiniLM) |
 | `MINDEASE_TFIDF_THRESHOLD` | `0.30` | minimum similarity for a dataset reply (TF-IDF) |
 | `MINDEASE_LLM` | `off` | `off` or `falcon` |
 | `MINDEASE_BASE_MODEL` | `tiiuae/falcon-7b-instruct` | base model for the adapter |
@@ -160,7 +160,7 @@ pip install pytest
 pytest -q
 ```
 
-The tests cover dataset loading, crisis detection (including common idioms such as "this exam is killing me", which must *not* trigger it), small talk and intent matching.
+The tests cover dataset loading, crisis detection (including common idioms such as "this exam is killing me", which must *not* trigger it), small talk, intent matching, and MiniLM paraphrase understanding (those tests are skipped automatically when the model is not available offline).
 
 ## 🔒 Privacy
 

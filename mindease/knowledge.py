@@ -142,7 +142,13 @@ class MiniLMMatcher(_BaseMatcher):
         super().__init__(intents, threshold)
         from sentence_transformers import SentenceTransformer
 
-        self._model = SentenceTransformer(model_name, device="cpu")
+        # Use the locally cached model when present: no network round-trips (or rate limits)
+        # on every start. Download only the first time.
+        try:
+            self._model = SentenceTransformer(model_name, device="cpu", local_files_only=True)
+        except Exception:
+            log.info("Downloading %s (first run only, ~90 MB)...", model_name)
+            self._model = SentenceTransformer(model_name, device="cpu")
         self._emb = self._load_or_build(model_name, cache_dir)
 
     def _load_or_build(self, model_name: str, cache_dir: Path) -> np.ndarray:
