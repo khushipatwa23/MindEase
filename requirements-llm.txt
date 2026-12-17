@@ -1,0 +1,8 @@
+# Optional: Falcon-7B-Instruct + LoRA generative fallback (NVIDIA GPU with ~8 GB VRAM)
+-r requirements.txt
+torch>=2.2
+transformers>=4.44
+accelerate>=0.33
+peft>=0.12
+bitsandbytes>=0.43
+safetensors>=0.4
