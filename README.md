@@ -78,7 +78,7 @@ pip install -r requirements-llm.txt
 streamlit run app.py -- --llm falcon
 ```
 
-* Needs a CUDA GPU with ~8 GB VRAM (it runs in 4-bit with bitsandbytes). A free Google Colab T4 works.
+* Needs an NVIDIA (CUDA) GPU with ~8 GB VRAM (it runs in 4-bit with bitsandbytes). Apple Silicon Macs can't run it.
 * The base model (~14 GB) downloads on the first message that needs it, so the UI still opens instantly.
 * Without a GPU the flag is ignored with a warning, and the app keeps working in retrieval mode.
 
@@ -98,6 +98,30 @@ flowchart LR
     E -- no --> F{Falcon enabled?}
     F -- yes --> G[Falcon-7B + LoRA<br/>generated reply]
     F -- no --> Q[Gentle follow-up question]
+```
+
+## 🔄 What changed from v1
+
+v1 was a single `app.py` that only ran on an NVIDIA GPU. v2 keeps the same core flow (small talk → dataset match → Falcon for anything else) and the same reply format (response + suggested activity + reminder), with these changes:
+
+| | v1 | v2 |
+|---|---|---|
+| **Falcon fallback** | Always on, loaded at startup, so a GPU was required | **Off by default** so the app runs on any laptop. Turn it on with `--llm falcon`. It loads on the first message that needs it |
+| **When Falcon is off or unavailable** | App could not start | Replies with a gentle follow-up question |
+| **Crisis check** | None | Runs first. Self-harm or suicide messages (including the `sad_selfharm` intent) always get helpline numbers |
+| **Small talk** | Exact text only (`hi` works, `Hi!` doesn't) | Ignores punctuation and accepts more phrasings |
+| **Match threshold (MiniLM)** | 0.65 | 0.50. At 0.65, correct matches such as breakup, family conflict and exam fear were rejected. Off-topic messages still score below 0.50 |
+| **If MiniLM can't load** | App crashed | Falls back to an offline TF-IDF matcher |
+| **Dataset** | Used as-is | Entries with the same tag are merged and duplicate phrases removed |
+| **Falcon generation** | 100 tokens | 120 tokens, a repetition penalty, "2–4 sentences" in the prompt, and replies are cut off if the model starts writing the user's next turn |
+| **Interface** | Gradio, chat only | Streamlit, with a theme panel, Breathe tab and Get help tab |
+| **Repository** | Everything in a 230 MB zip in Git LFS | Plain source files (~12 MB). Training checkpoints, tokenized caches and chat logs removed |
+
+To get v1's behaviour back on a GPU machine:
+
+```bash
+pip install -r requirements-llm.txt
+MINDEASE_MINILM_THRESHOLD=0.65 streamlit run app.py -- --llm falcon
 ```
 
 ## 📁 Project structure
